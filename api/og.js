@@ -10,9 +10,11 @@ const homeUrls=async()=>{
  return (Array.isArray(d)?d:[]).map(p=>((p.product_variants||[]).sort((a,b)=>a.sort-b.sort)[0]||{}).images).map(i=>i&&i[0]).filter(Boolean).slice(0,4);
 };
 module.exports=async(req,res)=>{
- let urls=String(req.query.u||'').split('|').filter(Boolean).slice(0,4);
+ let urls=String(req.query.u||'').split('|').filter(Boolean).slice(0,4),trusted=false;
  if(req.query.home){try{urls=await homeUrls()}catch(x){}}
- if(!urls.length||!urls.every(x=>x.startsWith(OK))){res.statusCode=400;return res.end('bad url')}
+ /* ?logo=1 -> the shop logo saved in site settings (for the homepage link preview) */
+ if(req.query.logo){try{const d=await fetch(SB+'/rest/v1/settings?select=value&key=eq.logo&limit=1',{headers:{apikey:KEY}}).then(r=>r.json());const l=d&&d[0]&&d[0].value;if(typeof l==='string'&&/^https:\/\//.test(l)){urls=[l];trusted=true}}catch(x){}}
+ if(!urls.length||(!trusted&&!urls.every(x=>x.startsWith(OK)))){res.statusCode=400;return res.end('bad url')}
  try{
   const imgs=await Promise.all(urls.map(async u=>{
    const r=await fetch(u);if(!r.ok)throw new Error('fetch '+r.status);
@@ -36,7 +38,7 @@ module.exports=async(req,res)=>{
   }
   const out=await sharp({create:{width:W,height:H,channels:3,background:'#ffffff'}}).composite(layers).jpeg({quality:84}).toBuffer();
   res.setHeader('Content-Type','image/jpeg');
-  res.setHeader('Cache-Control',req.query.home?'public, s-maxage=3600, stale-while-revalidate=86400':'public, s-maxage=31536000, immutable');
+  res.setHeader('Cache-Control',(req.query.home||req.query.logo)?'public, s-maxage=3600, stale-while-revalidate=86400':'public, s-maxage=31536000, immutable');
   res.end(out);
  }catch(e){
   res.statusCode=302;res.setHeader('Location',urls[0]);res.end();
