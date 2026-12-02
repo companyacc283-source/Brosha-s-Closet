@@ -3,8 +3,15 @@
 const sharp=require('sharp');
 const OK='https://guejjcyzbmagriskgmop.supabase.co/storage/v1/object/public/';
 const W=1200,H=630,GAP=8;
+const SB='https://guejjcyzbmagriskgmop.supabase.co',KEY='sb_publishable_5uNlCWo0ZoGVNAyEwZ1jTw_-BDU2gVi';
+/* ?home=1 -> newest products' first photos (for the homepage link preview) */
+const homeUrls=async()=>{
+ const d=await fetch(SB+'/rest/v1/products?select=product_variants(images,sort)&is_active=eq.true&order=created_at.desc&limit=12',{headers:{apikey:KEY}}).then(r=>r.json());
+ return (Array.isArray(d)?d:[]).map(p=>((p.product_variants||[]).sort((a,b)=>a.sort-b.sort)[0]||{}).images).map(i=>i&&i[0]).filter(Boolean).slice(0,4);
+};
 module.exports=async(req,res)=>{
- const urls=String(req.query.u||'').split('|').filter(Boolean).slice(0,4);
+ let urls=String(req.query.u||'').split('|').filter(Boolean).slice(0,4);
+ if(req.query.home){try{urls=await homeUrls()}catch(x){}}
  if(!urls.length||!urls.every(x=>x.startsWith(OK))){res.statusCode=400;return res.end('bad url')}
  try{
   const imgs=await Promise.all(urls.map(async u=>{
@@ -29,7 +36,7 @@ module.exports=async(req,res)=>{
   }
   const out=await sharp({create:{width:W,height:H,channels:3,background:'#ffffff'}}).composite(layers).jpeg({quality:84}).toBuffer();
   res.setHeader('Content-Type','image/jpeg');
-  res.setHeader('Cache-Control','public, s-maxage=31536000, immutable');
+  res.setHeader('Cache-Control',req.query.home?'public, s-maxage=3600, stale-while-revalidate=86400':'public, s-maxage=31536000, immutable');
   res.end(out);
  }catch(e){
   res.statusCode=302;res.setHeader('Location',urls[0]);res.end();
