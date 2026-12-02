@@ -1,5 +1,5 @@
-/* Share-preview image (1200x630): puts several whole product photos side by side so the card is filled
-   and nothing is cropped or blurred. One photo -> centered on white. */
+/* Share-preview image: several whole product photos side by side, sized to exactly fit them
+   (no white bands, nothing cropped or blurred). */
 const sharp=require('sharp');
 const OK='https://guejjcyzbmagriskgmop.supabase.co/storage/v1/object/public/';
 const W=1200,H=630,GAP=8;
@@ -38,13 +38,13 @@ module.exports=async(req,res)=>{
   }
   const use=imgs.slice(0,best.n),widths=use.map(x=>Math.round(best.h*x.r));
   const total=widths.reduce((a,b)=>a+b,0)+GAP*(use.length-1);
-  let x=Math.max(0,Math.floor((W-total)/2));const top=Math.max(0,Math.floor((H-best.h)/2));
+  let x=0;const top=0;
   const layers=[];
   for(let i=0;i<use.length;i++){
    layers.push({input:await sharp(use[i].data).resize(widths[i],best.h,{fit:'fill'}).toBuffer(),left:x,top});
    x+=widths[i]+GAP;
   }
-  const out=await sharp({create:{width:W,height:H,channels:3,background:'#ffffff'}}).composite(layers).jpeg({quality:84}).toBuffer();
+  const out=await sharp({create:{width:total,height:best.h,channels:3,background:'#ffffff'}}).composite(layers).jpeg({quality:88}).toBuffer();
   res.setHeader('Content-Type','image/jpeg');
   res.setHeader('Cache-Control',(req.query.home||req.query.logo)?'public, s-maxage=3600, stale-while-revalidate=86400':'public, s-maxage=31536000, immutable');
   res.end(out);
