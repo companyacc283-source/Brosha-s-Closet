@@ -16,6 +16,14 @@ module.exports=async(req,res)=>{
  if(req.query.logo){try{const d=await fetch(SB+'/rest/v1/settings?select=value&key=eq.logo&limit=1',{headers:{apikey:KEY}}).then(r=>r.json());const l=d&&d[0]&&d[0].value;if(typeof l==='string'&&/^https:\/\//.test(l)){urls=[l];trusted=true}}catch(x){}}
  if(!urls.length||(!trusted&&!urls.every(x=>x.startsWith(OK)))){res.statusCode=400;return res.end('bad url')}
  try{
+  if(trusted){
+   /* logo: send the whole logo exactly as it is (natural shape, no padding, no filling) */
+   const r0=await fetch(urls[0]);if(!r0.ok)throw new Error('fetch '+r0.status);
+   const out=await sharp(Buffer.from(await r0.arrayBuffer())).rotate().resize(1200,1200,{fit:'inside',withoutEnlargement:true}).sharpen().flatten({background:'#ffffff'}).jpeg({quality:92,chromaSubsampling:'4:4:4'}).toBuffer();
+   res.setHeader('Content-Type','image/jpeg');
+   res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=86400');
+   return res.end(out);
+  }
   const imgs=await Promise.all(urls.map(async u=>{
    const r=await fetch(u);if(!r.ok)throw new Error('fetch '+r.status);
    const {data,info}=await sharp(Buffer.from(await r.arrayBuffer())).rotate().toBuffer({resolveWithObject:true});
