@@ -2,8 +2,8 @@
 const SB='https://guejjcyzbmagriskgmop.supabase.co',KEY='sb_publishable_5uNlCWo0ZoGVNAyEwZ1jTw_-BDU2gVi';
 const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=q=>fetch(SB+'/rest/v1/'+q,{headers:{apikey:KEY}}).then(r=>r.json());
-/* Share-preview image: whole photo in 1200x630, blurred copy on the sides (made by /api/og) */
-const og=(u,base)=>u?base+'/api/og?u='+encodeURIComponent(u):'';
+/* Share-preview image: several whole photos side by side in 1200x630 (made by /api/og) */
+const og=(a,base)=>a&&a.length?base+'/api/og?u='+encodeURIComponent(a.slice(0,4).join('|')):'';
 module.exports=async(req,res)=>{
  const host=req.headers['x-forwarded-host']||req.headers.host,base='https://'+host;
  if(req.query.sitemap){
@@ -17,7 +17,7 @@ module.exports=async(req,res)=>{
   p=Array.isArray(d)&&d[0];html=h;
  }catch(x){}
  if(!p||!html.includes('</head>')){res.statusCode=302;res.setHeader('Location',p?base+'/#/p/'+encodeURIComponent(slug):base+'/');return res.end()}
- const v=(p.product_variants||[]).sort((a,b)=>a.sort-b.sort),imgs=v.flatMap(x=>(x.images||[]).slice(0,2)).slice(0,6),img=og(imgs[0],base);
+ const v=(p.product_variants||[]).sort((a,b)=>a.sort-b.sort),imgs=v.flatMap(x=>(x.images||[]).slice(0,2)).slice(0,6),img=og(imgs,base);
  const title=`${p.name} - Brosha's Closet`,desc=`৳${p.price}${p.old_price?` (আগে ৳${p.old_price})`:''} | ${(p.description||'').slice(0,150)}`.trim(),url=base+'/product/'+encodeURIComponent(slug);
  const inStock=v.some(x=>Object.values(x.sizes||{}).some(n=>+n>0));
  const ld={'@context':'https://schema.org','@type':'Product',name:p.name,description:(p.description||p.name).slice(0,300),image:imgs,brand:{'@type':'Brand',name:"Brosha's Closet"},offers:{'@type':'Offer',url,priceCurrency:'BDT',price:String(p.price),availability:inStock?'https://schema.org/InStock':'https://schema.org/OutOfStock'}};
