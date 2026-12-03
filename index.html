@@ -32,12 +32,12 @@ header input{flex:1;min-width:0;margin:0;padding:8px 14px;border:0;border-radius
 .chip.on{background:var(--k);color:var(--g)}.chip:disabled{opacity:.4;text-decoration:line-through}
 
 :root{--ic-line:#222;--ic-fill:#FFD21E;--ct-active-top:#d7ebff;--ct-active-bottom:#fff;--ct-underline:#1a6cf0;--ct-text:#333}
-.ctb{display:flex;gap:4px;overflow-x:auto;padding:8px 10px 0;border-bottom:1px solid #ddd;scrollbar-width:none}
+.ctb{display:flex;gap:2px;overflow-x:auto;padding:3px 8px 0;border-bottom:1px solid #ddd;scrollbar-width:none}
 .ctb::-webkit-scrollbar{display:none}
-.ct{flex:none;min-width:70px;padding:8px 8px 11px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;border-radius:16px 16px 0 0;font:inherit;font-size:13px;color:var(--ct-text);cursor:pointer;position:relative;white-space:nowrap}
-.ct svg{width:38px;height:38px}
-.ct .o{fill:none;stroke:var(--ic-line);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.ct .a{fill:var(--ic-fill);stroke:var(--ic-line);stroke-width:2.2;stroke-linejoin:round}
+.ct{flex:none;min-width:60px;padding:4px 7px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;border-radius:16px 16px 0 0;font:inherit;font-size:12px;line-height:1.2;color:var(--ct-text);cursor:pointer;position:relative;white-space:nowrap}
+.ct svg{width:30px;height:30px}.ct span{white-space:nowrap}
+.ct .o{fill:none;stroke:var(--ic-line);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ct .s{fill:url(#icg);stroke:var(--ic-line);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
 .ct.on{font-weight:700;color:#111;background:linear-gradient(var(--ct-active-top),var(--ct-active-bottom))}
 .ct.on::after{content:"";position:absolute;left:10%;right:10%;bottom:-1px;height:4px;border-radius:4px;background:var(--ct-underline)}
 main{padding:6px 12px 30px;max-width:1700px;margin:auto}.pp{max-width:640px}
@@ -154,19 +154,19 @@ function bnDot(){const e=$('#bns');if(!e)return;const i=Math.round(e.scrollLeft/
 function home(){document.title="Brosha's Closet | থ্রি-পিস, কো-অর্ড সেট, গার্লস ও কিডস ফ্যাশন - ডেমরা, ঢাকা";
  const f=P.filter(p=>(!cat||p.category_id==cat)&&(!q||hay(p).includes(q.trim().toLowerCase()))),rich=!cat&&!q;
  const g=(t,l)=>l.length?`<h2 class="st">${t}</h2><div class="grid">${l.map(card).join('')}</div>`:'';
- $('#v').innerHTML=`${rich?heroHtml():''}<div class="ctb">${ctb('all','সব',!cat,"cat='';home()")}${ctb('fav',`পছন্দের (<span class="fcn">${fav.length}</span>)`,false,"location.hash='/fav'")}${CT.map(c=>ctb(icFor(c.name),esc(c.name),cat==c.id,`cat='${c.id}';home()`)).join('')}</div><main>${rich?g('♥ আপনার পছন্দের প্রোডাক্ট',favL())+g('নতুন এসেছে',f.slice(0,8))+g('বেস্ট সেলার',f.filter(p=>p.best_seller))+g('বিশেষ অফার',f.filter(p=>disc(p)))+g('ফিচার্ড',f.filter(p=>p.featured))+g('সব প্রোডাক্ট',f):g(esc(cat?catName(cat):'ফলাফল'),f)}${f.length?'':'<p class="empty">কোনো প্রোডাক্ট পাওয়া যায়নি।</p>'}</main>`;const on=document.querySelector('.ctb .ct.on');if(on){const b=on.parentNode;b.scrollLeft=on.offsetLeft-(b.clientWidth-on.offsetWidth)/2}}
+ $('#v').innerHTML=`${rich?heroHtml():''}<div class="chips"><button class="chip ${cat?'':'on'}" onclick="cat='';home()">সব</button><button class="chip" onclick="location.hash='/fav'">♥ পছন্দের (<span class="fcn">${fav.length}</span>)</button>${CT.map(c=>`<button class="chip ${cat==c.id?'on':''}" onclick="cat='${c.id}';home()">${esc(c.name)}</button>`).join('')}</div><main>${rich?g('♥ আপনার পছন্দের প্রোডাক্ট',favL())+g('নতুন এসেছে',f.slice(0,8))+g('বেস্ট সেলার',f.filter(p=>p.best_seller))+g('বিশেষ অফার',f.filter(p=>disc(p)))+g('ফিচার্ড',f.filter(p=>p.featured))+g('সব প্রোডাক্ট',f):g(esc(cat?catName(cat):'ফলাফল'),f)}${f.length?'':'<p class="empty">কোনো প্রোডাক্ট পাওয়া যায়নি।</p>'}</main>`;const on=document.querySelector('.chips .chip.on');if(on){const b=on.parentNode;b.scrollLeft=on.offsetLeft-(b.clientWidth-on.offsetWidth)/2}}
 
 const IC={
-all:'<path class="o" d="M9 13h22l-2 21H11z"/><path class="a" d="M14 22a6 6 0 0 0 12 0z"/>',
-fav:'<path class="o" d="M20 34S6 25 6 15a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 10-14 19-14 19z"/><path class="a" d="M8 22c3 5 8 9 12 12 4-3 9-7 12-12z"/>',
-saree:'<path class="o" d="M14 6l-8 7 4 5 4-3v19h16V15l4 3 4-5-8-7-6 4z"/><path class="a" d="M10 28h20v7H10z"/>',
-top:'<path class="o" d="M13 5l7 5 7-5 7 7-5 4v19H11V16l-5-4z"/><path class="a" d="M11 26h18v9H11z"/>',
-coord:'<path class="o" d="M12 5h16l3 9H9z"/><path class="a" d="M11 20h18l2 15H9z"/>',
-kids:'<path class="o" d="M12 8l8 4 8-4 6 8-5 3v15H11V19l-5-3z"/><path class="a" d="M11 27h18v8H11z"/>',
-gown:'<path class="o" d="M15 4h10l-2 10 8 22H9l8-22z"/><path class="a" d="M12 26h16l3 10H9z"/>',
-pant:'<path class="o" d="M11 5h18l2 31h-9l-2-16-2 16H9z"/><path class="a" d="M10 26h20l1 10h-9l-2-8-2 8H9z"/>'};
+all:'<path class="s" d="M10 17h28l-2 25H12z"/><path class="o" d="M17 17v-3a7 7 0 0 1 14 0v3"/>',
+fav:'<path class="s" d="M24 42C10 32 5 25 5 17.5A9.5 9.5 0 0 1 24 14a9.5 9.5 0 0 1 19 3.5C43 25 38 32 24 42z"/>',
+saree:'<path class="s" d="M19 5h10l3 9-4 3 8 26H12l8-26-4-3z"/><path class="o" d="M20 17c4 3 8 3 12 0M16 36c6-3 12-3 20 0"/>',
+top:'<path class="s" d="M17 6c1 3 4 5 7 5s6-2 7-5l11 7-5 8-5-3v24H16V18l-5 3-5-8z"/>',
+coord:'<path class="s" d="M14 5h20l3 14H11z"/><path class="s" d="M12 25h24l2 18H10z"/>',
+kids:'<path class="s" d="M17 7c1 2 4 4 7 4s6-2 7-4l9 5-4 7-5-2v22H17V17l-5 2-4-7z"/><path class="o" d="M24 11v4"/>',
+gown:'<path class="s" d="M18 4h12l1 11-4 3 11 25H10l11-25-4-3z"/><path class="o" d="M21 4l3 5 3-5"/>',
+pant:'<path class="s" d="M12 5h24l3 38H27l-3-20-3 20H9z"/>'};
 const icFor=n=>{n=(n||'').toLowerCase();return /saree|sari|শাড়ি/.test(n)?'saree':/three|থ্রি|piece/.test(n)?'top':/co-?ord|কো/.test(n)?'coord':/kid|girl|boy|baby|কিডস|গার্লস|শিশু|বাচ্চা|মেয়ে/.test(n)?'kids':/gown|dress|maxi|গাউন|ড্রেস/.test(n)?'gown':/pant|trouser|palazzo|প্যান্ট|পালাজো/.test(n)?'pant':'top'};
-const ctb=(k,name,on,click)=>`<button class="ct ${on?'on':''}" onclick="${click}"><svg viewBox="0 0 40 40">${IC[k]}</svg>${name}</button>`;
+const ctb=(k,name,on,click)=>`<button class="ct ${on?'on':''}" onclick="${click}"><svg viewBox="0 0 48 48">${IC[k]}</svg><span>${name}</span></button>`;
 const hay=p=>[p.name,p.description,catName(p.category_id),...vs(p).map(v=>v.color)].join(' ').toLowerCase();
 function doSearch(v){q=v;cat='';location.hash.length>2?location.hash='/':home()}
 function prod(slug){
@@ -376,7 +376,7 @@ async function delImg(k){if(confirm('মুছে ফেলবেন?')){await S
 const colBlock=()=>`<div class="form"><h3>আইকন বারের রঙ</h3>${CC.map(c=>`<label>${c[2]}</label><input type="color" id="${c[0]}" value="${/^#[0-9a-fA-F]{6}$/.test(S[c[0]]||'')?S[c[0]]:c[3]}" style="height:44px;padding:2px">`).join('')}<button class="btn" onclick="svC()">রঙ সেভ করুন</button><button class="btn ol" onclick="rsC()">আগের রঙে ফিরুন</button></div>`;
 async function svC(){const{error}=await SB.from('settings').upsert(CC.map(c=>({key:c[0],value:$('#'+c[0]).value})));if(error)return alert('সেভ হয়নি: '+error.message);await loadS();alert('রঙ সেভ হয়েছে।')}
 async function rsC(){const{error}=await SB.from('settings').upsert(CC.map(c=>({key:c[0],value:''})));if(error)return alert('হয়নি: '+error.message);await loadS();aSet()}
-async function aSet(){await loadS();$('#tb').innerHTML=upBlock('logo','দোকানের লোগো','নামের পাশে দেখাবে। স্বচ্ছ (PNG) ছবি ভালো।')+bnBlock()+colBlock()+`<div class="form">${SF.map(f=>`<label>${f[1]}</label>${f[0]=='info'?`<textarea id="s_info" style="min-height:120px">${esc(S.info)}</textarea>`:`<input id="s_${f[0]}" value="${esc(S[f[0]])}">`}`).join('')}<button class="btn" onclick="svS()">সেটিংস সেভ করুন</button></div>`}
+async function aSet(){await loadS();$('#tb').innerHTML=upBlock('logo','দোকানের লোগো','নামের পাশে দেখাবে। স্বচ্ছ (PNG) ছবি ভালো।')+bnBlock()+`<div class="form">${SF.map(f=>`<label>${f[1]}</label>${f[0]=='info'?`<textarea id="s_info" style="min-height:120px">${esc(S.info)}</textarea>`:`<input id="s_${f[0]}" value="${esc(S[f[0]])}">`}`).join('')}<button class="btn" onclick="svS()">সেটিংস সেভ করুন</button></div>`}
 async function svS(){const{error}=await SB.from('settings').upsert(SF.map(f=>({key:f[0],value:$('#s_'+f[0]).value.trim()})));alert(error?'সেভ হয়নি: '+error.message:'সেভ হয়েছে।')}
 
 /* ---- router ---- */
