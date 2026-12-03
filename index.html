@@ -122,7 +122,7 @@ const SZ=['XXS','XS','S','M','L','XL','XXL','XXXL'],szs=v=>Object.entries(v.size
 const RV={},RT={},stars=p=>RT[p.id]?`<div class="rt" style="font-size:13px">★ ${RT[p.id].a} (${RT[p.id].n})</div>`:'';
 const catName=id=>(CT.find(c=>c.id==id)||{}).name||'';
 const fee=d=>+(d=='Dhaka'?S.d_in:S.d_out)||0;
-const CC=[['c_line','--ic-line','আইকনের আউটলাইন','#222222'],['c_fill','--ic-fill','আইকনের ভেতরের রঙ','#FFD21E'],['c_top','--ct-active-top','সিলেক্ট করা ট্যাবের ব্যাকগ্রাউন্ড','#d7ebff'],['c_underline','--ct-underline','নিচের দাগের রঙ','#1a6cf0'],['c_text','--ct-text','লেখার রঙ','#333333']];
+const CC=[['c_k','--k','মূল রঙ (হেডার, বাটন, গাঢ় লেখা)','#000000'],['c_g','--g','অ্যাকসেন্ট রঙ (গোল্ড - দাম, দাগ, নাম)','#b8902f'],['c_gl','--gl','হালকা অ্যাকসেন্ট ব্যাকগ্রাউন্ড','#f5ecd4'],['c_t','--t','হালকা লেখার রঙ (ধূসর)','#555555'],['c_w','--w','পেজের ব্যাকগ্রাউন্ড','#ffffff']];
 function applyTheme(){CC.forEach(c=>{const v=S[c[0]];if(/^#[0-9a-fA-F]{6}$/.test(v||''))document.documentElement.style.setProperty(c[1],v);else document.documentElement.style.removeProperty(c[1])})}
 async function loadS(){try{const{data}=await SB.from('settings').select('*');(data||[]).forEach(r=>S[r.key]=r.value);applyTheme()}catch(e){}}
 async function loadP(){const[a,b]=await Promise.all([SB.from('products').select('*,product_variants(*)').eq('is_active',true).order('created_at',{ascending:false}),SB.from('categories').select('*').order('sort')]);P=a.data||[];CT=b.data||[];await loadRT()}
@@ -374,10 +374,10 @@ async function upBn(){
  const{error}=await SB.from('settings').upsert({key:'banner',value:B.join('|')});alert(error?'সেভ হয়নি: '+error.message:'যোগ হয়েছে।');aSet()}
 async function delBn(i){if(!confirm('এই ব্যানার মুছে ফেলবেন?'))return;const B=BN();B.splice(i,1);await SB.from('settings').upsert({key:'banner',value:B.join('|')});aSet()}
 async function delImg(k){if(confirm('মুছে ফেলবেন?')){await SB.from('settings').upsert({key:k,value:''});aSet()}}
-const colBlock=()=>`<div class="form"><h3>আইকন বারের রঙ</h3>${CC.map(c=>`<label>${c[2]}</label><input type="color" id="${c[0]}" value="${/^#[0-9a-fA-F]{6}$/.test(S[c[0]]||'')?S[c[0]]:c[3]}" style="height:44px;padding:2px">`).join('')}<button class="btn" onclick="svC()">রঙ সেভ করুন</button><button class="btn ol" onclick="rsC()">আগের রঙে ফিরুন</button></div>`;
+const colBlock=()=>`<div class="form"><h3>ওয়েবসাইটের রঙ</h3>${CC.map(c=>`<label>${c[2]}</label><input type="color" id="${c[0]}" value="${/^#[0-9a-fA-F]{6}$/.test(S[c[0]]||'')?S[c[0]]:c[3]}" style="height:44px;padding:2px">`).join('')}<button class="btn" onclick="svC()">রঙ সেভ করুন</button><button class="btn ol" onclick="rsC()">আগের রঙে ফিরুন</button></div>`;
 async function svC(){const{error}=await SB.from('settings').upsert(CC.map(c=>({key:c[0],value:$('#'+c[0]).value})));if(error)return alert('সেভ হয়নি: '+error.message);await loadS();alert('রঙ সেভ হয়েছে।')}
 async function rsC(){const{error}=await SB.from('settings').upsert(CC.map(c=>({key:c[0],value:''})));if(error)return alert('হয়নি: '+error.message);await loadS();aSet()}
-async function aSet(){await loadS();$('#tb').innerHTML=upBlock('logo','দোকানের লোগো','নামের পাশে দেখাবে। স্বচ্ছ (PNG) ছবি ভালো।')+bnBlock()+`<div class="form">${SF.map(f=>`<label>${f[1]}</label>${f[0]=='info'?`<textarea id="s_info" style="min-height:120px">${esc(S.info)}</textarea>`:`<input id="s_${f[0]}" value="${esc(S[f[0]])}">`}`).join('')}<button class="btn" onclick="svS()">সেটিংস সেভ করুন</button></div>`}
+async function aSet(){await loadS();$('#tb').innerHTML=upBlock('logo','দোকানের লোগো','নামের পাশে দেখাবে। স্বচ্ছ (PNG) ছবি ভালো।')+bnBlock()+colBlock()+`<div class="form">${SF.map(f=>`<label>${f[1]}</label>${f[0]=='info'?`<textarea id="s_info" style="min-height:120px">${esc(S.info)}</textarea>`:`<input id="s_${f[0]}" value="${esc(S[f[0]])}">`}`).join('')}<button class="btn" onclick="svS()">সেটিংস সেভ করুন</button></div>`}
 async function svS(){const{error}=await SB.from('settings').upsert(SF.map(f=>({key:f[0],value:$('#s_'+f[0]).value.trim()})));alert(error?'সেভ হয়নি: '+error.message:'সেভ হয়েছে।')}
 
 /* ---- router ---- */
