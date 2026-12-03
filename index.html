@@ -134,7 +134,7 @@ function share(slug){const u=location.origin+'/product/'+slug,t=encodeURICompone
 
 /* ---- storefront ---- */
 const socHtml=()=>{const wa=String(S.wa||'').replace(/\D/g,''),fb=S.fb||'https://facebook.com/broshacloset75';return `<div class="soc"><a class="sb fb" href="${esc(fb)}" target="_blank" rel="noopener"><b>f</b>Facebook পেজ</a>${wa?`<a class="sb wa" href="https://wa.me/${wa}?text=${encodeURIComponent("আসসালামু আলাইকুম, Brosha's Closet সম্পর্কে জানতে চাই।")}" target="_blank" rel="noopener"><b>💬</b>WhatsApp-এ কথা বলুন</a>`:''}</div>`};
-const frame=()=>`<header><div class="logo" onclick="location.hash='/'">${S.logo?`<img src="${esc(S.logo)}" alt="Brosha's Closet">`:''}<span>Brosha's Closet</span></div><input placeholder="প্রোডাক্ট খুঁজুন" oninput="doSearch(this.value)"><button class="hb" onclick="location.hash='/cart'">কার্ট <span id="cc">0</span></button></header><div id="v"></div><footer>দোকান ২৫, পূর্বানী প্লাজা, কোনাপাড়া, ডেমরা, ঢাকা<br>সারা বাংলাদেশে ডেলিভারি<br><a href="#/track">অর্ডার ট্র্যাক করুন</a><br><small>v4.5</small></footer><button class="fab" onclick="openChat()">সাহায্য</button>`;
+const frame=()=>`<header><div class="logo" onclick="goHome()">${S.logo?`<img src="${esc(S.logo)}" alt="Brosha's Closet">`:''}<span>Brosha's Closet</span></div><input placeholder="প্রোডাক্ট খুঁজুন" oninput="doSearch(this.value)"><button class="hb" onclick="location.hash='/cart'">কার্ট <span id="cc">0</span></button></header><div id="v"></div><footer>দোকান ২৫, পূর্বানী প্লাজা, কোনাপাড়া, ডেমরা, ঢাকা<br>সারা বাংলাদেশে ডেলিভারি<br><a href="#/track">অর্ডার ট্র্যাক করুন</a><br><small>v4.5</small></footer><button class="fab" onclick="openChat()">সাহায্য</button>`;
 async function shop(path){
  if(!$('#v'))$('#app').innerHTML=frame();
  if(!P){$('#v').innerHTML='<p class="empty">লোড হচ্ছে...</p>';await loadS();await loadP();$('#app').innerHTML=frame()}
@@ -168,6 +168,7 @@ pant:'<path class="s" d="M12 5h24l3 38H27l-3-20-3 20H9z"/>'};
 const icFor=n=>{n=(n||'').toLowerCase();return /saree|sari|শাড়ি/.test(n)?'saree':/three|থ্রি|piece/.test(n)?'top':/co-?ord|কো/.test(n)?'coord':/kid|girl|boy|baby|কিডস|গার্লস|শিশু|বাচ্চা|মেয়ে/.test(n)?'kids':/gown|dress|maxi|গাউন|ড্রেস/.test(n)?'gown':/pant|trouser|palazzo|প্যান্ট|পালাজো/.test(n)?'pant':'top'};
 const ctb=(k,name,on,click)=>`<button class="ct ${on?'on':''}" onclick="${click}"><svg viewBox="0 0 48 48">${IC[k]}</svg><span>${name}</span></button>`;
 const hay=p=>[p.name,p.description,catName(p.category_id),...vs(p).map(v=>v.color)].join(' ').toLowerCase();
+function goHome(){cat='';q='';const i=document.querySelector('header input');if(i)i.value='';location.hash.length>2?location.hash='/':home();scrollTo(0,0)}
 function doSearch(v){q=v;cat='';location.hash.length>2?location.hash='/':home()}
 function prod(slug){
  const p=P.find(x=>x.slug==slug);if(!p)return $('#v').innerHTML='<p class="empty">প্রোডাক্ট পাওয়া যায়নি।</p>';
