@@ -22,7 +22,7 @@ header input{flex:1;min-width:0;margin:0;padding:8px 14px;border:0;border-radius
 .chips,.opt,.th{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
 .opt{padding:4px 0 8px;flex-wrap:wrap}
 .chip{flex:none;border:1px solid var(--k);background:var(--w);color:var(--k);padding:6px 14px;border-radius:20px;font:inherit;cursor:pointer}
-.chip.on{background:var(--k);color:var(--g)}.chip:disabled{opacity:.4;text-decoration:line-through}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g);font-weight:700}.chip:disabled{opacity:.4;text-decoration:line-through}
 main{padding:6px 12px 30px;max-width:1700px;margin:auto}.pp{max-width:640px}
 @media(min-width:1000px){main{padding:6px 40px 40px}}
 .st{margin:18px 0 10px;font-size:19px;border-left:4px solid var(--g);padding-left:8px}
@@ -351,6 +351,6 @@ addEventListener('popstate',()=>{
  if(history.state&&history.state.ov){history.back();return}
  chk()});
 route();
-</script>
+new MutationObserver(()=>{const a=document.querySelector('.chips .chip.on');if(a)a.scrollIntoView({inline:'center',block:'nearest'})}).observe(document.body,{childList:true,subtree:true});</script>
 </body>
 </html>
