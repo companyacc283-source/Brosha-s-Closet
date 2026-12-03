@@ -167,6 +167,13 @@ gown:'<path class="s" d="M18 4h12l1 11-4 3 11 25H10l11-25-4-3z"/><path class="o"
 pant:'<path class="s" d="M12 5h24l3 38H27l-3-20-3 20H9z"/>'};
 const icFor=n=>{n=(n||'').toLowerCase();return /saree|sari|শাড়ি/.test(n)?'saree':/three|থ্রি|piece/.test(n)?'top':/co-?ord|কো/.test(n)?'coord':/kid|girl|boy|baby|কিডস|গার্লস|শিশু|বাচ্চা|মেয়ে/.test(n)?'kids':/gown|dress|maxi|গাউন|ড্রেস/.test(n)?'gown':/pant|trouser|palazzo|প্যান্ট|পালাজো/.test(n)?'pant':'top'};
 const ctb=(k,name,on,click)=>`<button class="ct ${on?'on':''}" onclick="${click}"><svg viewBox="0 0 48 48">${IC[k]}</svg><span>${name}</span></button>`;
+const RC={};
+function relMix(p){if(RC[p.id])return RC[p.id].map(id=>P.find(x=>x.id==id)).filter(Boolean);
+ const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),g={};
+ sh(P.filter(x=>x.id!=p.id)).forEach(x=>(g[x.category_id]=g[x.category_id]||[]).push(x));
+ const ks=Object.keys(g).sort((a,b)=>(b==p.category_id)-(a==p.category_id)),out=[];
+ for(let i=0;out.length<8&&ks.some(k=>g[k][i]);i++)ks.forEach(k=>{if(g[k][i]&&out.length<8)out.push(g[k][i])});
+ RC[p.id]=out.map(x=>x.id);return out}
 const hay=p=>[p.name,p.description,catName(p.category_id),...vs(p).map(v=>v.color)].join(' ').toLowerCase();
 function goHome(){cat='';q='';const i=document.querySelector('header input');if(i)i.value='';location.hash.length>2?location.hash='/':home();scrollTo(0,0)}
 function doSearch(v){q=v;cat='';location.hash.length>2?location.hash='/':home()}
@@ -174,7 +181,7 @@ function prod(slug){
  const p=P.find(x=>x.slug==slug);if(!p)return $('#v').innerHTML='<p class="empty">প্রোডাক্ট পাওয়া যায়নি।</p>';
  document.title=p.name+" - Brosha's Closet";sel={p,v:Math.max(0,vs(p).findIndex(v=>stk(v)>0)),s:'',n:1};pv()}
 function pv(){
- const{p,v:vi,s,n}=sel,V=vs(p),v=V[vi],price=v.price??p.price,mx=s?+v.sizes[s]:1,rel=P.filter(x=>x.id!=p.id).sort((a,b)=>(b.category_id==p.category_id)-(a.category_id==p.category_id)).slice(0,8);
+ const{p,v:vi,s,n}=sel,V=vs(p),v=V[vi],price=v.price??p.price,mx=s?+v.sizes[s]:1,rel=relMix(p);
  $('#v').innerHTML=`<main class="pp pd"><div class="pg"><div class="gal" id="gal" onscroll="gs()">${v.images.map((u,i)=>`<img src="${esc(u)}" alt="${esc(p.name)} ${esc(v.color)}" onclick="zoom(${i})">`).join('')}</div>${v.images.length>1?`<div class="th">${v.images.map((u,i)=>`<button class="sw ${i?'':'on'}" onclick="go(${i})"><img src="${esc(u)}" alt=""></button>`).join('')}</div>`:''}</div><div class="pi"><h2>${esc(p.name)}</h2>${stars(p)}<div class="pr big">${tk(price)}${p.old_price?`<s>${tk(p.old_price)}</s><b class="bd2">-${disc(p)}%</b>`:''}</div><label>রঙ: <b>${esc(v.color||'Default')}</b></label><div class="opt">${V.map((x,i)=>`<button class="chip ${i==vi?'on':''}" ${stk(x)?'':'disabled'} onclick="sel.v=${i};sel.s='';sel.n=1;pv()">${esc(x.color||'Default')}${stk(x)?'':' (শেষ)'}</button>`).join('')}</div><label>সাইজ</label><div class="opt">${szs(v).map(([k,c])=>`<button class="chip ${k==s?'on':''}" ${+c>0?'':'disabled'} onclick="sel.s='${esc(k)}';sel.n=1;pv()">${esc(k)}</button>`).join('')}</div>${s?`<div class="hint">স্টকে আছে: ${mx}টি</div>`:''}<label>পরিমাণ</label><div class="q"><button onclick="sel.n=Math.max(1,sel.n-1);pv()">−</button><b>${n}</b><button onclick="sel.n=Math.min(${mx},sel.n+1);pv()">+</button></div><div class="two"><button class="btn" onclick="addC(false)">কার্টে যোগ করুন</button><button class="btn gd" onclick="addC(true)">অর্ডার নাও</button></div><button class="btn ol fvb ${isF(p.id)?'on':''}" data-f="${p.id}" onclick="tf('${p.id}',event)">${isF(p.id)?'♥ পছন্দের তালিকায় আছে':'♡ পছন্দের তালিকায় রাখুন'}</button><button class="btn ol" onclick="share('${p.slug}')">বন্ধুদের শেয়ার করুন</button><h3>বিবরণ</h3><p class="desc">${esc(p.description||'')}</p></div><div id="rv" class="rvw"></div></main>${rel.length?`<main><h2 class="st">আরও প্রোডাক্ট দেখুন</h2><div class="grid">${rel.map(card).join('')}</div></main>`:''}`;drawRev()}
 function go(i){const g=$('#gal');g.scrollTo({left:i*g.clientWidth,behavior:'smooth'})}
 function gs(){const g=$('#gal'),i=Math.round(g.scrollLeft/g.clientWidth);document.querySelectorAll('.th .sw').forEach((b,j)=>b.classList.toggle('on',j==i))}
