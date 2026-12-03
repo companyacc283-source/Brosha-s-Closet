@@ -115,6 +115,6 @@ ${list || '(এখনো কোনো পণ্য নেই)'}`;
     await log('assistant', reply);
     return res.json({ reply });
   } catch (e) {
-    return res.json(FAIL);
+   console.error('CHAT_ERR', String(e && e.message || e).slice(0, 500));return res.json(FAIL);
   }
 };
