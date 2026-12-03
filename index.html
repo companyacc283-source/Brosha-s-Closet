@@ -247,11 +247,11 @@ function openChat(){
  modal(`<h2>সাহায্য</h2><div class="msgs" id="msgs"></div><div class="qs">${['কী কী প্রোডাক্ট আছে?','ডেলিভারি চার্জ কত?','কীভাবে অর্ডার করব?','কীভাবে পেমেন্ট করব?'].map(t=>`<button class="chip" onclick="ask(this.textContent)">${t}</button>`).join('')}</div><div class="cb"><input id="cq" placeholder="আপনার প্রশ্ন লিখুন" onkeydown="if(event.key=='Enter')ask()"><button onclick="ask()">পাঠান</button></div><p class="hint" style="margin-top:12px;text-align:center">সরাসরি কথা বলতে চাইলে:</p>${socHtml()}`);
  if(!hist.length)hist.push({r:'a',t:"আসসালামু আলাইকুম! Brosha's Closet-এ স্বাগতম। প্রোডাক্ট, দাম, সাইজ, ডেলিভারি বা অর্ডার নিয়ে যেকোনো প্রশ্ন করুন।"});drawM()}
 function drawM(){const m=$('#msgs');if(!m)return;m.innerHTML=hist.map(x=>`<div class="m ${x.r}">${esc(x.t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:inherit;text-decoration:underline">$1</a>')}</div>`).join('');m.scrollTop=m.scrollHeight}
-let aiOff=false;
+let aiOff=false;const sid=()=>{try{let k=localStorage.getItem('bc_sid');if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('bc_sid',k)}return k}catch(e){return 'anon'}};
 async function ask(t){
  const i=$('#cq');t=(t||i.value).trim();if(!t)return;i.value='';hist.push({r:'u',t},{r:'a',t:'লিখছি...'});drawM();
  let a='';
- if(!aiOff){try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist.slice(0,-1).map(x=>({role:x.r=='u'?'user':'model',text:x.t}))})}),d=await r.json();if(d.reply&&!d.reply.startsWith('দুঃখিত, এখন উত্তর দিতে পারছি না'))a=d.reply;else aiOff=true}catch(e){aiOff=true}}
+ if(!aiOff){try{const r=await fetch('/api/chat-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sid(),messages:hist.slice(0,-1).map(x=>({role:x.r=='u'?'user':'model',text:x.t}))})}),d=await r.json();if(d.reply&&!d.reply.startsWith('দুঃখিত, এখন উত্তর দিতে পারছি না'))a=d.reply;else aiOff=true}catch(e){aiOff=true}}
  hist[hist.length-1].t=a||localAnswer(t);drawM()}
 /* built-in assistant: answers from the shop's own products and settings, no API key needed */
 const BD=x=>x.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)),hs=(q,k)=>k.some(w=>q.includes(w)),nh=p=>[p.name,catName(p.category_id),...vs(p).map(v=>v.color)].join(' ').toLowerCase();
