@@ -172,7 +172,7 @@ function relMix(p){if(RC[p.id])return RC[p.id].map(id=>P.find(x=>x.id==id)).filt
  const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),g={};
  sh(P.filter(x=>x.id!=p.id)).forEach(x=>(g[x.category_id]=g[x.category_id]||[]).push(x));
  const ks=Object.keys(g).sort((a,b)=>(b==p.category_id)-(a==p.category_id)),out=[];
- for(let i=0;out.length<8&&ks.some(k=>g[k][i]);i++)ks.forEach(k=>{if(g[k][i]&&out.length<8)out.push(g[k][i])});
+ for(let i=0;ks.some(k=>g[k][i]);i++)ks.forEach(k=>{if(g[k][i])out.push(g[k][i])});
  RC[p.id]=out.map(x=>x.id);return out}
 const hay=p=>[p.name,p.description,catName(p.category_id),...vs(p).map(v=>v.color)].join(' ').toLowerCase();
 function goHome(){cat='';q='';const i=document.querySelector('header input');if(i)i.value='';location.hash.length>2?location.hash='/':home();scrollTo(0,0)}
