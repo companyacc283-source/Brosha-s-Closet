@@ -17,13 +17,11 @@ module.exports=async(req,res)=>{
  if(!urls.length||(!trusted&&!urls.every(x=>x.startsWith(OK)))){res.statusCode=400;return res.end('bad url')}
  try{
   if(trusted){
-   /* logo: full-size 1200x630 card (the size WhatsApp/Facebook need). Blurred copy fills the
-      background, the whole logo sits sharp in the middle - nothing cropped. */
+   /* logo: the whole logo exactly as it is - no blur, no white bars, no cropping.
+      Only enlarged (smoothly) to 1200px wide so WhatsApp/Facebook show it big and clear. */
    const r0=await fetch(urls[0]);if(!r0.ok)throw new Error('fetch '+r0.status);
    const buf=Buffer.from(await r0.arrayBuffer());
-   const bg=await sharp(buf).rotate().flatten({background:'#ffffff'}).resize(W,H,{fit:'cover'}).blur(40).toBuffer();
-   const fg=await sharp(buf).rotate().resize(1100,540,{fit:'inside'}).sharpen().toBuffer();
-   const out=await sharp(bg).composite([{input:fg,gravity:'centre'}]).flatten({background:'#ffffff'}).jpeg({quality:90,chromaSubsampling:'4:4:4'}).toBuffer();
+   const out=await sharp(buf).rotate().flatten({background:'#ffffff'}).resize(1200,1200,{fit:'inside',kernel:'lanczos3'}).sharpen({sigma:0.8}).jpeg({quality:95,chromaSubsampling:'4:4:4'}).toBuffer();
    res.setHeader('Content-Type','image/jpeg');
    res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=86400');
    return res.end(out);
