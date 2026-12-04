@@ -97,7 +97,8 @@ footer{background:var(--k);color:#ccc;text-align:center;padding:22px 16px;font-s
 #lb{position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column}#lb .x{color:#fff;z-index:2}
 .lbs{flex:1;overflow:auto;display:flex}.lbs img{width:100%;max-height:100%;object-fit:contain;margin:auto;cursor:zoom-in}
 .lbs img.z{width:250%;max-width:none;max-height:none;margin:0;cursor:zoom-out}#lb p{color:#aaa;text-align:center;font-size:12px;padding:8px}
-.msgs{max-height:46vh;overflow:auto;margin:8px 0}.m{padding:8px 12px;margin:6px 0;max-width:86%;white-space:pre-wrap}.m.u{background:var(--k);color:var(--w);margin-left:auto}.m.a{background:var(--gl)}
+.msgs{max-height:46vh;overflow:auto;margin:8px 0}
+.num{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-variant-numeric:lining-nums;font-weight:600;letter-spacing:.04em;white-space:nowrap}.m{padding:8px 12px;margin:6px 0;max-width:86%;white-space:pre-wrap}.m.u{background:var(--k);color:var(--w);margin-left:auto}.m.a{background:var(--gl)}
 .qs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.cb{display:flex;gap:6px}.cb input{margin:0}.cb button{background:var(--k);color:var(--g);border:0;padding:0 16px;font:inherit}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script><script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","zly9uzcd1n")</script></head>
@@ -265,7 +266,7 @@ async function trk(){const{data}=await SB.rpc('track_order',{n:+$('#tn').value.r
 function openChat(){
  modal(`<h2>সাহায্য</h2><div class="msgs" id="msgs"></div><div class="qs">${['কী কী প্রোডাক্ট আছে?','ডেলিভারি চার্জ কত?','কীভাবে অর্ডার করব?','কীভাবে পেমেন্ট করব?'].map(t=>`<button class="chip" onclick="ask(this.textContent)">${t}</button>`).join('')}</div><div class="cb"><input id="cq" placeholder="আপনার প্রশ্ন লিখুন" onkeydown="if(event.key=='Enter')ask()"><button onclick="ask()">পাঠান</button></div><p class="hint" style="margin-top:12px;text-align:center">সরাসরি কথা বলতে চাইলে:</p>${socHtml()}`);
  if(!hist.length)hist.push({r:'a',t:"আসসালামু আলাইকুম! Brosha's Closet-এ স্বাগতম। প্রোডাক্ট, দাম, সাইজ, ডেলিভারি বা অর্ডার নিয়ে যেকোনো প্রশ্ন করুন।"});drawM()}
-function drawM(){const m=$('#msgs');if(!m)return;m.innerHTML=hist.map(x=>`<div class="m ${x.r}">${esc(x.t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:inherit;text-decoration:underline">$1</a>')}</div>`).join('');m.scrollTop=m.scrollHeight}
+function drawM(){const m=$('#msgs');if(!m)return;m.innerHTML=hist.map(x=>`<div class="m ${x.r}">${esc(x.t).replace(/(\+?\d[\d -]{7,}\d)/g,'<span class="num">$1</span>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:inherit;text-decoration:underline">$1</a>')}</div>`).join('');m.scrollTop=m.scrollHeight}
 let aiOff=false;const sid=()=>{try{let k=localStorage.getItem('bc_sid');if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('bc_sid',k)}return k}catch(e){return 'anon'}};
 async function ask(t){
  const i=$('#cq');t=(t||i.value).trim();if(!t)return;i.value='';hist.push({r:'u',t},{r:'a',t:'লিখছি...'});drawM();
