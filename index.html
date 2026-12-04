@@ -131,12 +131,14 @@ const RV={},RT={},stars=p=>RT[p.id]?`<div class="rt" style="font-size:13px">★ 
 const catName=id=>(CT.find(c=>c.id==id)||{}).name||'';
 const fee=d=>+(d=='Dhaka'?S.d_in:S.d_out)||0;
 const CC=[['c_k','--k','মূল রঙ (হেডার, বাটন, গাঢ় লেখা)','#000000'],['c_g','--g','অ্যাকসেন্ট রঙ (গোল্ড - দাম, দাগ, নাম)','#b8902f'],['c_gl','--gl','হালকা অ্যাকসেন্ট ব্যাকগ্রাউন্ড','#f5ecd4'],['c_t','--t','হালকা লেখার রঙ (ধূসর)','#555555'],['c_w','--w','পেজের ব্যাকগ্রাউন্ড','#ffffff']];
-function setupApp(){try{const o=location.origin,k=/^#[0-9a-fA-F]{6}$/.test(S.c_k||'')?S.c_k:'#000000';
- let m=document.querySelector('meta[name=theme-color]');if(m)m.content=k;
+function setupApp(){try{const o=location.origin,adm=location.hash=='#admin',k=/^#[0-9a-fA-F]{6}$/.test(S.c_k||'')?S.c_k:'#000000';
+ let m=document.querySelector('meta[name=theme-color]');if(m)m.content=adm?'#000000':k;
  if(S.logo){[['icon'],['apple-touch-icon']].forEach(([r])=>{let l=document.querySelector('link[rel="'+r+'"]');if(!l){l=document.createElement('link');l.rel=r;document.head.appendChild(l)}l.href=S.logo});}
- if(!window._mf){window._mf=1;const mf={name:"Brosha's Closet",short_name:"Brosha's",start_url:o+'/',scope:o+'/',display:'standalone',background_color:'#ffffff',theme_color:k,lang:'bn'};
-  if(S.logo)mf.icons=[{src:S.logo,sizes:'192x192',purpose:'any'},{src:S.logo,sizes:'512x512',purpose:'any'}];
-  const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));document.head.appendChild(l)}}catch(e){}}
+ const key=(adm?'a':'s')+(S.logo||'')+k;if(window._mf==key)return;window._mf=key;
+ const mf={name:adm?"Brosha Admin":"Brosha's Closet",short_name:adm?'Brosha Admin':"Brosha's",start_url:o+(adm?'/#admin':'/'),scope:o+'/',display:'standalone',orientation:'portrait',background_color:adm?'#000000':'#ffffff',theme_color:adm?'#000000':k,lang:'bn'};
+ if(S.logo)mf.icons=[{src:S.logo,sizes:'192x192',purpose:'any'},{src:S.logo,sizes:'512x512',purpose:'any'}];
+ let l=document.querySelector('link[rel=manifest]');if(!l){l=document.createElement('link');l.rel='manifest';document.head.appendChild(l)}
+ l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(x){}}
 function applyTheme(){CC.forEach(c=>{const v=S[c[0]];if(/^#[0-9a-fA-F]{6}$/.test(v||''))document.documentElement.style.setProperty(c[1],v);else document.documentElement.style.removeProperty(c[1])});setupApp()}
 async function loadS(){try{const{data}=await SB.from('settings').select('*');(data||[]).forEach(r=>S[r.key]=r.value);applyTheme()}catch(e){}}
 async function loadP(){const[a,b]=await Promise.all([SB.from('products').select('*,product_variants(*)').eq('is_active',true).order('created_at',{ascending:false}),SB.from('categories').select('*').order('sort')]);P=a.data||[];CT=b.data||[];await loadRT()}
@@ -170,7 +172,7 @@ function bnStart(){clearInterval(bnT);const e=$('#bns');if(!e||e.children.length
 function bnR(i){const b=i.closest('.bn');if(b&&!b.dataset.r&&i.naturalHeight&&i.closest('.bnx')===b.querySelector('.bnx')){b.dataset.r=1;b.style.setProperty('--r',i.naturalWidth/i.naturalHeight)}}
 function bnDot(){const e=$('#bns');if(!e)return;const i=Math.round(e.scrollLeft/e.clientWidth);document.querySelectorAll('.bnd i').forEach((d,j)=>d.classList.toggle('on',j==i))}
 function home(){document.title="Brosha's Closet | থ্রি-পিস, কো-অর্ড সেট, গার্লস ও কিডস ফ্যাশন - ডেমরা, ঢাকা";
- const f=P.filter(p=>(!cat||p.category_id==cat)&&(!q||hay(p).includes(q.trim().toLowerCase()))),rich=!cat&&!q;
+ const f=P.filter(p=>(!cat||p.category_id==cat)&&(!q||srch(p,q))),rich=!cat&&!q;
  const g=(t,l)=>l.length?`<h2 class="st">${t}</h2><div class="grid">${l.map(card).join('')}</div>`:'';
  $('#v').innerHTML=`${rich?heroHtml():''}<div class="chips"><button class="chip ${cat?'':'on'}" onclick="cat='';home()">সব</button><button class="chip" onclick="location.hash='/fav'">♥ পছন্দের (<span class="fcn">${fav.length}</span>)</button>${CT.map(c=>`<button class="chip ${cat==c.id?'on':''}" onclick="cat='${c.id}';home()">${esc(c.name)}</button>`).join('')}</div><main>${rich?g('♥ আপনার পছন্দের প্রোডাক্ট',favL())+g('নতুন এসেছে',f.slice(0,8))+g('বেস্ট সেলার',f.filter(p=>p.best_seller))+g('বিশেষ অফার',f.filter(p=>disc(p)))+g('ফিচার্ড',f.filter(p=>p.featured))+g('সব প্রোডাক্ট',f):g(esc(cat?catName(cat):'ফলাফল'),f)}${f.length?'':'<p class="empty">কোনো প্রোডাক্ট পাওয়া যায়নি।</p>'}</main>`;const on=document.querySelector('.chips .chip.on');if(on){const b=on.parentNode;b.scrollLeft=on.offsetLeft-(b.clientWidth-on.offsetWidth)/2}}
 
@@ -193,10 +195,23 @@ function relMix(p){if(RC[p.id])return RC[p.id].map(id=>P.find(x=>x.id==id)).filt
  for(let i=0;ks.some(k=>g[k][i]);i++)ks.forEach(k=>{if(g[k][i])out.push(g[k][i])});
  RC[p.id]=out.map(x=>x.id);return out}
 const hay=p=>[p.name,p.description,catName(p.category_id),...vs(p).map(v=>v.color)].join(' ').toLowerCase();
+/* ---- smart search: ignores spelling slips (kisd = kids), matches Bangla/English names ---- */
+const SYN=[['kids','kid','কিডস','বাচ্চা','বাচ্চাদের','শিশু','baby','child','children'],['girls','girl','গার্লস','মেয়ে','মেয়েদের','মেয়েশিশু'],['boys','boy','বয়েজ','ছেলে','ছেলেদের'],['saree','sari','শাড়ি','শাড়ী','সাড়ি'],['three','থ্রি','3pc','3-piece'],['piece','পিস','pc','pcs'],['dress','frock','ড্রেস','ফ্রক','জামা'],['gown','maxi','গাউন'],['co-ord','coord','কোঅর্ড','কো-অর্ড','কোর্ড'],['women','womens','woman','ladies','লেডিস','মহিলা','নারী'],['top','টপ'],['pant','pants','trouser','প্যান্ট'],['black','কালো'],['white','সাদা'],['red','লাল'],['blue','নীল'],['pink','গোলাপি'],['green','সবুজ'],['yellow','হলুদ']];
+const nw=s=>(String(s).toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[]);
+const osa=(a,b)=>{const n=a.length,m=b.length,d=[];for(let i=0;i<=n;i++){d[i]=[i];}for(let j=1;j<=m;j++)d[0][j]=j;for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[n][m]};
+const HW=new WeakMap(),hw=p=>{let r=HW.get(p);if(!r){r={t:hay(p),w:nw(hay(p))};HW.set(p,r)}return r};
+const tokHit=(t,h)=>{if(h.t.includes(t))return true;const L=t.length;if(L<3)return false;const mx=L<=4?1:L<=7?1:2;return h.w.some(w=>{if(Math.abs(w.length-L)<=mx&&osa(w,t)<=mx)return true;return w.length>L&&osa(w.slice(0,L),t)<=(L>=5?1:0)})};
+function srch(p,query){const h=hw(p),toks=nw(query);if(!toks.length)return true;
+ return toks.every(t=>{const g=SYN.find(x=>x.includes(t));return tokHit(t,h)||(g&&g.some(x=>tokHit(x,h)))})}
 function goHome(){cat='';q='';HS=null;const i=document.querySelector('header input');if(i)i.value='';if(location.pathname!='/'||location.hash.length>2){history.pushState(null,'','/');route()}else{home();scrollTo(0,0)}}
 function doSearch(v){if(String(v).trim()==String(q||'').trim()&&!cat)return;q=v;cat='';HS=null;if(location.pathname!='/'||location.hash.length>2){history.pushState(null,'','/');route()}else home()}
+function notFound(){document.title="প্রোডাক্ট পাওয়া যায়নি - Brosha's Closet";$('#v').innerHTML=`<main class="pp"><h2>এই প্রোডাক্টটি এখন পাওয়া যাচ্ছে না</h2><p>প্রোডাক্টটি হয়তো শেষ হয়ে গেছে বা সরানো হয়েছে। নিচে আমাদের নতুন প্রোডাক্টগুলো দেখুন।</p><a class="btn" href="/" onclick="event.preventDefault();goHome()">সব প্রোডাক্ট দেখুন</a></main>${P.length?`<main><h2 class="st">নতুন এসেছে</h2><div class="grid">${P.slice(0,8).map(card).join('')}</div></main>`:''}`}
 function prod(slug){
- const p=P.find(x=>x.slug==slug);if(!p)return $('#v').innerHTML='<p class="empty">প্রোডাক্ট পাওয়া যায়নি।</p>';
+ let p=P.find(x=>x.slug==slug);
+ if(!p){try{const d=decodeURIComponent(slug);p=P.find(x=>x.slug==d)}catch(e){}}
+ /* link made before the product's name was edited: the last part of the slug (its code) stays the same */
+ if(!p){const suf=String(slug).split('-').pop();if(suf.length>=3)p=P.find(x=>String(x.slug).split('-').pop()==suf)}
+ if(!p)return notFound();
  document.title=p.name+" - Brosha's Closet";sel={p,v:Math.max(0,vs(p).findIndex(v=>stk(v)>0)),s:'',n:1};pv()}
 function pv(){
  const{p,v:vi,s,n}=sel,V=vs(p),v=V[vi],price=v.price??p.price,mx=s?+v.sizes[s]:1,rel=relMix(p);
@@ -324,17 +339,36 @@ function localAnswer(raw){
   if(!f.length)return 'দুঃখিত, এমন প্রোডাক্ট এখন পাচ্ছি না। অন্য রঙ, সাইজ বা দামে খুঁজে দেখুন।';
   return (filt?'আপনার জন্য প্রোডাক্ট:\n':'আমাদের প্রোডাক্ট:\n')+f.slice(0,5).map(pline).join('\n')+(f.length>5?`\n...আরও ${f.length-5}টি আছে, হোমপেজে দেখুন।`:'')}
  return 'হুম, কথাটা ঠিক বুঝতে পারিনি 😅 আপনি কী ধরনের ড্রেস খুঁজছেন? থ্রি-পিস, কো-অর্ড সেট, গার্লস, কিডস নাকি পাঞ্জাবি? দাম, সাইজ, স্টক বা ডেলিভারি নিয়েও জিজ্ঞেস করতে পারেন। যেমন: "কো-অর্ড সেট ৩০০০ টাকার মধ্যে আছে?"'+W}
+/* ---- admin: new-order notifications (Web Push) ---- */
+const VAPID='BGTvJFfwxoaIvYqqW1GyHtNE702FN5K4QSoH8L4fpJI_SeaHfY8eBRrGBKCC8T9BvUJW9A6_kkOJXe2nuxJ-Qe8';
+const u8=b=>{const r=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function pushSub(){try{const r=await navigator.serviceWorker.getRegistration('/');return r?await r.pushManager.getSubscription():null}catch(e){return null}}
+async function pushCard(){const b=$('#pushbox');if(!b){if((pushCard.n=(pushCard.n||0)+1)<25)setTimeout(pushCard,300);return}pushCard.n=0;
+ if(!pushOk()){b.innerHTML='<b>🔔 নতুন অর্ডারের নোটিফিকেশন</b><p>এই ব্রাউজারে নোটিফিকেশন চলে না। Chrome ব্যবহার করুন।</p>';return}
+ const sub=await pushSub(),den=Notification.permission=='denied';
+ b.innerHTML='<b>🔔 নতুন অর্ডারের নোটিফিকেশন</b>'+(den?'<p>ব্রাউজারে নোটিফিকেশন বন্ধ করা আছে। ব্রাউজারের সাইট সেটিংসে গিয়ে Notifications "Allow" করে আবার চেষ্টা করুন।</p>':sub?'<p>✅ এই ফোনে চালু আছে। নতুন অর্ডার এলে জানাবে।</p><button class="btn" onclick="pushTest()">টেস্ট নোটিফিকেশন পাঠান</button> <button class="btn ol" onclick="pushOff()">বন্ধ করুন</button>':'<p>নতুন অর্ডার এলেই এই ফোনে জানানো হবে, অ্যাপ বন্ধ থাকলেও।</p><button class="btn" onclick="pushOn()">নোটিফিকেশন চালু করুন</button>')}
+async function pushOn(){try{const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+ if(await Notification.requestPermission()!='granted')return pushCard();
+ const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)}),j=sub.toJSON();
+ const{error}=await SB.from('push_subs').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth});if(error)throw error;
+ await pushCard();alert('নোটিফিকেশন চালু হয়েছে। "টেস্ট নোটিফিকেশন পাঠান" চেপে দেখে নিন।')}catch(e){alert('চালু হয়নি: '+(e.message||e));pushCard()}}
+async function pushOff(){try{const sub=await pushSub();if(sub){await SB.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}pushCard()}
+async function pushTest(){try{const{data:{session}}=await SB.auth.getSession(),r=await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({test:true})}),j=await r.json().catch(()=>({}));
+ if(!r.ok)return alert('পাঠানো যায়নি: '+(j.error||r.status));alert(j.sent?'টেস্ট নোটিফিকেশন পাঠানো হয়েছে। কয়েক সেকেন্ডে আসবে।':'কোনো ফোন নিবন্ধিত নেই। আগে "নোটিফিকেশন চালু করুন" চাপুন।')}catch(e){alert('পাঠানো যায়নি: '+e.message)}}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go){location.hash='#admin';admin().then(()=>tab('o'))}});
 /* ---- admin ---- */
 async function admin(){
- P=null;const{data:{session}}=await SB.auth.getSession();
+ P=null;document.title='Brosha Admin';if(!document.querySelector('meta[name=robots]')){const r=document.createElement('meta');r.name='robots';r.content='noindex,nofollow';document.head.appendChild(r)}loadS();const{data:{session}}=await SB.auth.getSession();
  if(!session){$('#app').innerHTML=`<div class="login"><h2>Admin Login</h2><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="btn" onclick="login()">Login</button><a class="btn ol" href="#/">সাইটে ফিরুন</a></div>`;return}
  $('#app').innerHTML=`<header><div class="logo">Admin</div><button class="hb" style="margin-left:auto" onclick="SB.auth.signOut().then(admin)">Logout</button></header><div class="chips">${[['d','ড্যাশবোর্ড'],['p','প্রোডাক্ট'],['c','ক্যাটাগরি'],['o','অর্ডার'],['r','রিভিউ'],['s','সেটিংস']].map(t=>`<button class="chip" id="tab${t[0]}" onclick="tab('${t[0]}')">${t[1]}</button>`).join('')}<button class="chip" onclick="location.hash='/'">সাইট দেখুন</button></div><main id="tb"></main>`;tab('d')}
 async function login(){const{error}=await SB.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});error?alert('ইমেইল বা পাসওয়ার্ড ভুল।'):admin()}
 function tab(t){document.querySelectorAll('.chips .chip').forEach(b=>b.classList.toggle('on',b.id=='tab'+t));({d:aDash,p:aProd,c:aCat,o:aOrd,r:aRev,s:aSet})[t]()}
 async function aDash(){
+ setTimeout(pushCard,0);
  const[a,b,c]=await Promise.all([SB.from('products').select('id'),SB.from('orders').select('total,status'),SB.from('product_variants').select('color,sizes,products(name)')]);
  const O=b.data||[],n=s=>O.filter(o=>o.status==s).length,low=(c.data||[]).filter(v=>stk(v)<=3);
- $('#tb').innerHTML=`<div class="stats">${[['প্রোডাক্ট',(a.data||[]).length],['মোট অর্ডার',O.length],['Pending',n('Pending')],['Delivered',n('Delivered')],['মোট বিক্রি',tk(O.filter(o=>o.status!='Cancelled').reduce((s,o)=>s+ +o.total,0))],['কম স্টক',low.length]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>${low.length?'<h3>কম স্টক (৩ বা কম)</h3>'+low.map(v=>`<div class="ci">${esc(v.products&&v.products.name)} - ${esc(v.color)}: ${stk(v)}টি</div>`).join(''):''}`}
+ $('#tb').innerHTML=`<div id="pushbox" class="form"></div><div class="stats">${[['প্রোডাক্ট',(a.data||[]).length],['মোট অর্ডার',O.length],['Pending',n('Pending')],['Delivered',n('Delivered')],['মোট বিক্রি',tk(O.filter(o=>o.status!='Cancelled').reduce((s,o)=>s+ +o.total,0))],['কম স্টক',low.length]].map(x=>`<div class="stat"><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>${low.length?'<h3>কম স্টক (৩ বা কম)</h3>'+low.map(v=>`<div class="ci">${esc(v.products&&v.products.name)} - ${esc(v.color)}: ${stk(v)}টি</div>`).join(''):''}`}
 async function aProd(){
  const[a,b]=await Promise.all([SB.from('products').select('*,product_variants(*)').order('created_at',{ascending:false}),SB.from('categories').select('*').order('sort')]);AP=a.data||[];CT=b.data||[];
  $('#tb').innerHTML=`<button class="btn" onclick="newEd()">নতুন প্রোডাক্ট যোগ করুন</button>`+AP.map(p=>`<div class="ci"><img src="${esc(img(p))}" alt=""><div><b>${esc(p.name)}</b><br>${tk(p.price)} | স্টক ${left(p)}${p.is_active?'':' | লুকানো'}</div><div class="q"><button onclick="editP('${p.id}')">✎</button><button onclick="tgP('${p.id}',${!p.is_active})">👁</button><button onclick="delP('${p.id}')">🗑</button></div></div>`).join('')}
