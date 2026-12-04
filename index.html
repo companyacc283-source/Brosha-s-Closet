@@ -98,6 +98,8 @@ footer{background:var(--k);color:#ccc;text-align:center;padding:22px 16px;font-s
 .lbs{flex:1;overflow:auto;display:flex}.lbs img{width:100%;max-height:100%;object-fit:contain;margin:auto;cursor:zoom-in}
 .lbs img.z{width:250%;max-width:none;max-height:none;margin:0;cursor:zoom-out}#lb p{color:#aaa;text-align:center;font-size:12px;padding:8px}
 .msgs{max-height:46vh;overflow:auto;margin:8px 0}
+.lk{color:#0b57d0;font-weight:700;text-decoration:underline;word-break:break-word}
+.m.u .lk{color:#ffd54f}
 .num{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-variant-numeric:lining-nums;font-weight:600;letter-spacing:.04em;white-space:nowrap}.m{padding:8px 12px;margin:6px 0;max-width:86%;white-space:pre-wrap}.m.u{background:var(--k);color:var(--w);margin-left:auto}.m.a{background:var(--gl)}
 .qs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.cb{display:flex;gap:6px}.cb input{margin:0}.cb button{background:var(--k);color:var(--g);border:0;padding:0 16px;font:inherit}
 </style>
@@ -242,13 +244,13 @@ function cartPg(){
 function cq(i,d){const c=cart[i];c.q=Math.min(c.max,c.q+d);if(c.q<1)cart.splice(i,1);save();cartPg()}
 function dvc(){$('#ds').innerHTML=DV[$('#dv').value].map(d=>`<option>${d}</option>`).join('');tt()}
 function tt(){const f=fee($('#ds').value);$('#dl').textContent=tk(f);$('#tt').textContent=tk(sub()+f)}
-function pmc(){const m=$('#pm').value;$('#pi').innerHTML=m=='COD'?'':`<div class="pay">${m} নম্বর <b>${esc(S[m.toLowerCase()])}</b>-এ মোট টাকা Send Money করুন, তারপর TrxID লিখুন।</div><input id="trx" placeholder="TrxID">`}
+function pmc(){const m=$('#pm').value;$('#pi').innerHTML=m=='COD'?'':`<div class="pay">${m} নম্বর <b>${esc(S[m.toLowerCase()])}</b>-এ মোট টাকা সেন্ড মানি করুন, তারপর ট্রানজেকশন আইডি (TrxID) লিখুন।</div><input id="trx" placeholder="TrxID">`}
 async function order(){
  if(cart.some(c=>!c.size))return alert('প্রতিটি প্রোডাক্টের সাইজ বেছে নিন।');
  const g=id=>(($('#'+id)||{}).value||'').trim(),pm=g('pm'),b=$('#ob');
  const o={name:g('nm'),phone:g('ph'),alt:g('al'),division:g('dv'),district:g('ds'),thana:g('th'),address:g('ad'),note:g('nt'),payment:pm,trx:g('trx'),items:cart.map(c=>({variant:c.vid,size:c.size,qty:c.q}))};
  if(o.name.length<2||!/^01\d{9}$/.test(o.phone)||o.address.length<8)return alert('নাম, সঠিক মোবাইল নম্বর (01XXXXXXXXX) ও পূর্ণ ঠিকানা দিন।');
- if(pm!='COD'&&o.trx.length<4)return alert('TrxID লিখুন।');
+ if(pm!='COD'&&o.trx.length<4)return alert('ট্রানজেকশন আইডি (TrxID) লিখুন।');
  b.disabled=true;const{data,error}=await SB.rpc('place_order',{o});
  if(error){b.disabled=false;return alert(/stock/.test(error.message)?'দুঃখিত, কিছু প্রোডাক্টের স্টক শেষ বা কম। কার্ট ঠিক করে আবার চেষ্টা করুন।':'অর্ডার হয়নি। কারণ: '+error.message)}
  const f=fee(o.district),snap={order_no:data,customer_name:o.name,phone:o.phone,address:o.address,thana:o.thana,district:o.district,subtotal:sub(),delivery:f,total:sub()+f,payment_method:pm,trx_id:o.trx,order_items:cart.map(c=>({name:c.name,color:c.color,size:c.size,qty:c.q,price:c.price}))};
@@ -266,7 +268,9 @@ async function trk(){const{data}=await SB.rpc('track_order',{n:+$('#tn').value.r
 function openChat(){
  modal(`<h2>সাহায্য</h2><div class="msgs" id="msgs"></div><div class="qs">${['কী কী প্রোডাক্ট আছে?','ডেলিভারি চার্জ কত?','কীভাবে অর্ডার করব?','কীভাবে পেমেন্ট করব?'].map(t=>`<button class="chip" onclick="ask(this.textContent)">${t}</button>`).join('')}</div><div class="cb"><input id="cq" placeholder="আপনার প্রশ্ন লিখুন" onkeydown="if(event.key=='Enter')ask()"><button onclick="ask()">পাঠান</button></div><p class="hint" style="margin-top:12px;text-align:center">সরাসরি কথা বলতে চাইলে:</p>${socHtml()}`);
  if(!hist.length)hist.push({r:'a',t:"আসসালামু আলাইকুম! Brosha's Closet-এ স্বাগতম। প্রোডাক্ট, দাম, সাইজ, ডেলিভারি বা অর্ডার নিয়ে যেকোনো প্রশ্ন করুন।"});drawM()}
-function drawM(){const m=$('#msgs');if(!m)return;m.innerHTML=hist.map(x=>`<div class="m ${x.r}">${esc(x.t).replace(/(\+?\d[\d -]{7,}\d)/g,'<span class="num">$1</span>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:inherit;text-decoration:underline">$1</a>')}</div>`).join('');m.scrollTop=m.scrollHeight}
+const lnk=u=>{const lb=/\/product\//.test(u)?'প্রোডাক্ট দেখুন ›':/wa\.me/.test(u)?'WhatsApp এ কথা বলুন ›':/facebook\.com/.test(u)?'Facebook পেজ দেখুন ›':u;return `<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">${esc(lb)}</a>`};
+const fmtM=t=>String(t).split(/(https?:\/\/[^\s<।]+)/g).map((p,k)=>k%2?lnk(p):esc(BD(p)).replace(/(\+?\d[\d -]{7,}\d)/g,'<span class="num">$1</span>')).join('');
+function drawM(){const m=$('#msgs');if(!m)return;m.innerHTML=hist.map(x=>`<div class="m ${x.r}">${fmtM(x.t)}</div>`).join('');m.scrollTop=m.scrollHeight}
 let aiOff=false;const sid=()=>{try{let k=localStorage.getItem('bc_sid');if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('bc_sid',k)}return k}catch(e){return 'anon'}};
 async function ask(t){
  const i=$('#cq');t=(t||i.value).trim();if(!t)return;i.value='';hist.push({r:'u',t},{r:'a',t:'লিখছি...'});drawM();
@@ -295,7 +299,7 @@ function localAnswer(raw){
  if(hs(q,['কবে পাব','কতদিন','কত দিন','কতক্ষণ','সময় লাগ','কবে আসবে','কবে হাতে','কখন পাব','delivery time']))return S.info?S.info:'অর্ডার করার পর আমাদের টিম ফোন করে নিশ্চিত করবে এবং ডেলিভারির সময় জানাবে। অর্ডারের অবস্থা দেখতে নিচের "অর্ডার ট্র্যাক করুন" ব্যবহার করুন।';
  if(hs(q,['ট্র্যাক','ট্রাক','track','অর্ডারের অবস্থা','অর্ডার কোথায়','স্ট্যাটাস','আমার অর্ডার']))return `অর্ডারের অবস্থা দেখতে এই লিংকে যান: ${location.origin}/#/track\nসেখানে অর্ডার নম্বর (যেমন BC-1001) ও অর্ডারের মোবাইল নম্বর দিন।`;
  if(hs(q,['কীভাবে অর্ডার','কিভাবে অর্ডার','অর্ডার করব','অর্ডার করতে','অর্ডার দিব','অর্ডার দেব','how to order','অর্ডার কর']))return '১) পছন্দের প্রোডাক্ট খুলে রঙ ও সাইজ বাছুন\n২) "অর্ডার নাও" বা "কার্টে যোগ করুন" চাপুন\n৩) নাম, মোবাইল নম্বর ও ঠিকানা দিন\n৪) পেমেন্ট বেছে "অর্ডার নিশ্চিত করুন" চাপুন। আমরা ফোনে যোগাযোগ করব।';
- if(hs(q,['পেমেন্ট','বিকাশ','bkash','নগদ','nagad','রকেট','rocket','cod','ক্যাশ অন','টাকা পাঠা','টাকা দিব','টাকা দেব']))return 'পেমেন্টের উপায়: '+pay.join(', ')+'।'+(pay.length>1?' মোবাইল পেমেন্টে Send Money করে অর্ডারের সময় TrxID লিখতে হবে।':'');
+ if(hs(q,['পেমেন্ট','বিকাশ','bkash','নগদ','nagad','রকেট','rocket','cod','ক্যাশ অন','টাকা পাঠা','টাকা দিব','টাকা দেব']))return 'পেমেন্টের উপায়: '+pay.join(', ')+'।'+(pay.length>1?' মোবাইল পেমেন্টে সেন্ড মানি করে অর্ডারের সময় ট্রানজেকশন আইডি (TrxID) লিখতে হবে।':'');
  if(hs(q,['রিটার্ন','ফেরত','এক্সচেঞ্জ','exchange','return','বদলে']))return S.info?S.info:'রিটার্ন ও এক্সচেঞ্জের নিয়ম আমাদের টিম আপনাকে জানাবে।'+W;
  if(hs(q,['রিভিউ','review','রেটিং']))return 'যারা প্রোডাক্ট কিনে হাতে পেয়েছেন, তারা প্রোডাক্ট পেজের নিচে "রিভিউ লিখুন" বাটনে অর্ডার নম্বর ও মোবাইল নম্বর দিয়ে রিভিউ দিতে পারেন।';
  if(hs(q,['যোগাযোগ','ফোন','contact','whatsapp','হোয়াটসঅ্যাপ','ফেসবুক','facebook','কথা বলতে']))return 'যোগাযোগ:'+W+(S.fb?'\nFacebook: '+S.fb:'');
