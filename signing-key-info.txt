@@ -1,6 +1,0 @@
-Brosha Admin app signing key (KEEP THIS SAFE - needed to update the app later)
-File: brosha-admin-signing-key.p12
-Alias: brosha-admin
-Password: voC6lPtenmDPEm_h
-SHA-256 certificate fingerprint:
-B9:E7:71:FD:BD:0B:2E:C3:DC:5F:29:9E:FB:21:A9:B9:52:4B:D8:E3:1A:8E:9A:F9:29:DB:6C:B9:92:73:1F:B3
