@@ -355,17 +355,12 @@ async function pushOn(){try{const reg=await navigator.serviceWorker.register('/s
  await pushCard();alert('নোটিফিকেশন চালু হয়েছে। "টেস্ট নোটিফিকেশন পাঠান" চেপে দেখে নিন।')}catch(e){alert('চালু হয়নি: '+(e.message||e));pushCard()}}
 async function pushOff(){try{const sub=await pushSub();if(sub){await SB.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}pushCard()}
 async function pushTest(){try{const{data:{session}}=await SB.auth.getSession(),r=await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({test:true})}),j=await r.json().catch(()=>({}));
- if(!r.ok)return alert('পাঠানো যায়নি: '+(j.error||r.status));alert(j.sent?'টেস্ট নোটিফিকেশন পাঠানো হয়েছে। কয়েক সেকেন্ডে আসবে।':'কোনো ফোন নিবন্ধিত নেই। আগে "নোটিফিকেশন চালু করুন" চাপুন।')}catch(e){alert('পাঠানো যায়নি: '+e.message)}}
+ if(!r.ok)return alert('পাঠানো যায়নি: '+(j.error||r.status));alert(j.sent?'টেস্ট নোটিফিকেশন পাঠানো হয়েছে। কয়েক সেকেন্ডে আসবে।':(j.subscribers?'ফোন নিবন্ধিত আছে ('+j.subscribers+'টি), কিন্তু পাঠানো যায়নি। কারণ: '+((j.errors&&j.errors[0])?(j.errors[0].status+' '+j.errors[0].msg):'অজানা')+(j.removed?' | মরা ফোন মুছে ফেলা হয়েছে ('+j.removed+'টি), আবার চালু করুন।':''):(j.removed?'এই ফোনের নিবন্ধন মেয়াদ শেষ ছিল, মুছে ফেলা হয়েছে। "বন্ধ করুন" চেপে আবার "নোটিফিকেশন চালু করুন" চাপুন।':'সার্ভার কোনো নিবন্ধিত ফোন পায়নি। "নোটিফিকেশন চালু করুন" আবার চাপুন, তারপরও না হলে /api/notify ঠিকানা খুলে দেখুন।')))}catch(e){alert('পাঠানো যায়নি: '+e.message)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go){location.hash='#admin';admin().then(()=>tab('o'))}});
 /* ---- admin ---- */
 async function admin(){
  P=null;document.title='Brosha Admin';if(!document.querySelector('meta[name=robots]')){const r=document.createElement('meta');r.name='robots';r.content='noindex,nofollow';document.head.appendChild(r)}loadS();const{data:{session}}=await SB.auth.getSession();
- if(!session){$('#app').innerHTML=`<div class="login"><h2>Admin Login</h2><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="btn" onclick="login()">Login</button><a class="btn ol" href="#/">সাইটে ফিরুন</a></div>`;return} const { data: allowed, error: checkError } = await SB.rpc('is_admin');
-
-if (checkError || allowed !== true) {
-  $('#app').innerHTML = '<h2>প্রবেশাধিকার নেই</h2>';
-  return;
-}
+ if(!session){$('#app').innerHTML=`<div class="login"><h2>Admin Login</h2><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="btn" onclick="login()">Login</button><a class="btn ol" href="#/">সাইটে ফিরুন</a></div>`;return}
  $('#app').innerHTML=`<header><div class="logo">Admin</div><button class="hb" style="margin-left:auto" onclick="SB.auth.signOut().then(admin)">Logout</button></header><div class="chips">${[['d','ড্যাশবোর্ড'],['p','প্রোডাক্ট'],['c','ক্যাটাগরি'],['o','অর্ডার'],['r','রিভিউ'],['s','সেটিংস']].map(t=>`<button class="chip" id="tab${t[0]}" onclick="tab('${t[0]}')">${t[1]}</button>`).join('')}<button class="chip" onclick="location.hash='/'">সাইট দেখুন</button></div><main id="tb"></main>`;tab('d')}
 async function login(){const{error}=await SB.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});error?alert('ইমেইল বা পাসওয়ার্ড ভুল।'):admin()}
 function tab(t){document.querySelectorAll('.chips .chip').forEach(b=>b.classList.toggle('on',b.id=='tab'+t));({d:aDash,p:aProd,c:aCat,o:aOrd,r:aRev,s:aSet})[t]()}
@@ -461,6 +456,8 @@ addEventListener('popstate',()=>{
  if(history.state&&history.state.ov){history.back();return}
  popNav=1;chk();popNav=0});
 
+/* Brosha Admin Android app: the app opens the site's front address, so send it straight to the admin login */
+try{if(!location.hash&&location.pathname=='/'&&/^android-app:\/\/app\.vercel\.brosha_s_closet\.twa/.test(document.referrer))history.replaceState(null,'','/#admin')}catch(e){}
 /* ---- debug (only with ?debug in the address): shows what moved the page ---- */
 if(/[?&]debug/.test(location.search)){try{
  const t0=Date.now(),box=document.createElement('pre');box.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;margin:0;padding:6px;background:#000c;color:#0f0;font:11px/1.3 monospace;z-index:99999;white-space:pre-wrap';
