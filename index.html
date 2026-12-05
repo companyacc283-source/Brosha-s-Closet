@@ -360,7 +360,12 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 /* ---- admin ---- */
 async function admin(){
  P=null;document.title='Brosha Admin';if(!document.querySelector('meta[name=robots]')){const r=document.createElement('meta');r.name='robots';r.content='noindex,nofollow';document.head.appendChild(r)}loadS();const{data:{session}}=await SB.auth.getSession();
- if(!session){$('#app').innerHTML=`<div class="login"><h2>Admin Login</h2><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="btn" onclick="login()">Login</button><a class="btn ol" href="#/">সাইটে ফিরুন</a></div>`;return}
+ if(!session){$('#app').innerHTML=`<div class="login"><h2>Admin Login</h2><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="btn" onclick="login()">Login</button><a class="btn ol" href="#/">সাইটে ফিরুন</a></div>`;return} const { data: allowed, error: checkError } = await SB.rpc('is_admin');
+
+if (checkError || allowed !== true) {
+  $('#app').innerHTML = '<h2>প্রবেশাধিকার নেই</h2>';
+  return;
+}
  $('#app').innerHTML=`<header><div class="logo">Admin</div><button class="hb" style="margin-left:auto" onclick="SB.auth.signOut().then(admin)">Logout</button></header><div class="chips">${[['d','ড্যাশবোর্ড'],['p','প্রোডাক্ট'],['c','ক্যাটাগরি'],['o','অর্ডার'],['r','রিভিউ'],['s','সেটিংস']].map(t=>`<button class="chip" id="tab${t[0]}" onclick="tab('${t[0]}')">${t[1]}</button>`).join('')}<button class="chip" onclick="location.hash='/'">সাইট দেখুন</button></div><main id="tb"></main>`;tab('d')}
 async function login(){const{error}=await SB.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});error?alert('ইমেইল বা পাসওয়ার্ড ভুল।'):admin()}
 function tab(t){document.querySelectorAll('.chips .chip').forEach(b=>b.classList.toggle('on',b.id=='tab'+t));({d:aDash,p:aProd,c:aCat,o:aOrd,r:aRev,s:aSet})[t]()}
