@@ -196,6 +196,15 @@ header input{padding:9px 14px 9px 36px;background:#fff url("data:image/svg+xml,%
 .cr i{width:84px;height:84px;border-radius:14px;margin:0 0 6px;border:2px solid var(--l);background-size:cover;background-position:center top;line-height:80px;font-size:30px}
 .cr span{display:block;font-size:13px;font-weight:700;line-height:1.25;height:33px;overflow:hidden;color:#111;text-align:center}
 .cr .on i{border-color:var(--g);box-shadow:0 0 0 2px var(--gl)}.cr .on span{color:var(--g)}
+
+/* v5: category page - 3 per row, whole picture visible (nothing cropped) */
+.ctg{grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:760px){.ctg{grid-template-columns:repeat(5,1fr)}}
+.ctg button{border-radius:10px}
+.ctg img{aspect-ratio:3/4;object-fit:contain;background:var(--gl)}
+.ctg span{padding:7px 4px;font-size:13px;font-weight:700;line-height:1.25}
+.ctg button{display:flex;flex-direction:column;justify-content:flex-start}
+.ctg span{min-height:2.7em;display:flex;align-items:center;justify-content:center;text-align:center}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script><script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","zly9uzcd1n")</script></head>
 <body>
