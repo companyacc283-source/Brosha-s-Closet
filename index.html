@@ -246,9 +246,10 @@ header input{padding:9px 14px 9px 36px;background:#fff url("data:image/svg+xml,%
 .hero{padding:16px}
 main{padding:4px 12px 20px}
 
-/* v6: compact - smaller banner, tighter gaps (change --bnh to resize the mobile banner: 80 small, 92 medium, 105 = original) */
-:root{--bnh:92px}
-@media(max-width:899px){.bnx{aspect-ratio:auto;height:var(--bnh);max-height:none}.hero.hb2{min-height:120px}}
+/* v6: compact - smaller banner, tighter gaps (banner height = share of screen width, so phone and desktop mode look the same: 19.4vw small, 22.3vw medium, 25.5vw original) */
+:root{--bnh:22.3vw}
+.bnx{aspect-ratio:auto;height:var(--bnh);max-height:300px}
+@media(max-width:899px){.hero.hb2{min-height:120px}}
 .cr{gap:8px;padding:4px 12px 0}
 .cr i{margin:0 0 3px}
 .cr span{max-height:30px;font-size:12.5px}
