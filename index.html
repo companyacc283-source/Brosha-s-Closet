@@ -86,9 +86,9 @@ footer{background:var(--k);color:#ccc;text-align:center;padding:22px 16px;font-s
 .rt{color:var(--g);font-weight:600}
 .logo{display:flex;align-items:center;gap:8px}.logo img{height:34px;width:auto;border-radius:4px}
 .hero.hb2{min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;background-size:cover;background-position:center;color:#fff;border:0}
-.bn{position:relative;overflow:hidden;background:#000}.bns{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.bns::-webkit-scrollbar{display:none}.bnx{flex:none;width:100%;aspect-ratio:var(--r,16/7);position:relative;overflow:hidden;scroll-snap-align:center}.bnx img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}.bn.dim .bnx::after{content:"";position:absolute;inset:0;z-index:2;background:rgba(0,0,0,.22)}
+.bn{position:relative;overflow:hidden;background:#000}.bns{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.bns::-webkit-scrollbar{display:none}.bnx{flex:none;width:100%;aspect-ratio:var(--r,16/7);position:relative;overflow:hidden;scroll-snap-align:center}.bnx img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}.bn.dim .bnx::after{content:"";position:absolute;inset:0;z-index:2;background:rgba(0,0,0,.22)}
 .bnt{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff;font:700 28px 'Cormorant Garamond',serif;pointer-events:none;padding:0 16px}.bnd{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}.bnd i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55)}.bnd i.on{background:var(--g)}
-@media(min-width:900px){.bnx{max-height:300px}.bnx img{object-position:center 20%}.bnt{font-size:46px}}
+@media(min-width:900px){.bnt{font-size:46px}}
 @media(min-width:900px){.hero h1{font-size:40px}.hero.hb2{min-height:380px}
 .pp.pd,.pp.cp{max-width:1300px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}.pp.pd{display:block}.pdt{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}.pp.pd .rvw{margin-top:40px}.pg{position:sticky;top:72px}.rvw{grid-column:1/-1}.gal img{max-height:78vh}}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}#modal.show{display:flex}
@@ -246,10 +246,9 @@ header input{padding:9px 14px 9px 36px;background:#fff url("data:image/svg+xml,%
 .hero{padding:16px}
 main{padding:4px 12px 20px}
 
-/* v6: compact - smaller banner, tighter gaps (banner height = share of screen width, so phone and desktop mode look the same: 19.4vw small, 22.3vw medium, 25.5vw original) */
-:root{--bnh:22.3vw}
-.bnx{aspect-ratio:auto;height:var(--bnh);max-height:300px}
+/* v6: tighter gaps (banner now shows the full image at its real ratio) */
 @media(max-width:899px){.hero.hb2{min-height:120px}}
+@media(min-width:1400px){.bn{max-width:1400px;margin-left:auto;margin-right:auto}}
 .cr{gap:8px;padding:4px 12px 0}
 .cr i{margin:0 0 3px}
 .cr span{max-height:30px;font-size:12.5px}
@@ -367,7 +366,7 @@ function heroHtml(){
  setTimeout(bnStart,100);
  return `<div class="bn${S.hero?' dim':''}"><div class="bns" id="bns" onscroll="bnDot()" ontouchstart="bnP=Date.now()" onpointerdown="bnP=Date.now()">${B.map((u,i)=>`<div class="bnx"><img onload="bnR(this)" src="${esc(u)}" alt="Brosha's Closet" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async"></div>`).join('')}</div>${S.hero?`<h1 class="bnt">${esc(S.hero)}</h1>`:''}${B.length>1?`<div class="bnd">${B.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>`}
 function bnStart(){clearInterval(bnT);const e=$('#bns');if(!e||e.children.length<2)return;bnT=setInterval(()=>{const e=$('#bns');if(!e){clearInterval(bnT);return}if(document.hidden||Date.now()-bnP<6000)return;const w=e.clientWidth,i=Math.round(e.scrollLeft/w)+1;e.scrollTo({left:i>=e.children.length?0:i*w,behavior:'smooth'})},4000)}
-function bnR(i){const b=i.closest('.bn');if(b&&!b.dataset.r&&i.naturalHeight&&i.closest('.bnx')===b.querySelector('.bnx')){b.dataset.r=1;b.style.setProperty('--r',i.naturalWidth/i.naturalHeight*1.35)}}
+function bnR(i){const b=i.closest('.bn');if(b&&!b.dataset.r&&i.naturalHeight&&i.closest('.bnx')===b.querySelector('.bnx')){b.dataset.r=1;b.style.setProperty('--r',i.naturalWidth/i.naturalHeight)}}
 function bnDot(){const e=$('#bns');if(!e)return;const i=Math.round(e.scrollLeft/e.clientWidth);document.querySelectorAll('.bnd i').forEach((d,j)=>d.classList.toggle('on',j==i))}
 
 const cimg=id=>{const p=(P||[]).find(x=>x.category_id==id);return p?img(p):''};
